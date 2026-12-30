@@ -1,3 +1,4 @@
+# 1. Nama Workflow
 name: Build Kalkulator APK
 
 on:
@@ -8,29 +9,31 @@ on:
   workflow_dispatch:
 
 jobs:
+  # 2. Nama Job
   build-debug-apk:
+    name: Build Kalkulator
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Ambil repository
+      # 3. Ambil repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Setup Node.js
+      # 4. Setup Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
 
-      # 3. Setup Java
+      # 5. Setup Java
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      # 4. Setup Android SDK
+      # 6. Setup Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -38,34 +41,40 @@ jobs:
           accept-android-sdk-licenses: true
           packages: >-
             platform-tools
-            platforms;android-37.0
+            platforms;android-37
 
-      # 5. Install dependencies
+      # 7. Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 6. Build aplikasi web (dilewati kalau tidak ada script build)
-      - name: Build web application
+      # 8. Build aplikasi web
+      - name: Build Kalkulator Web
         run: npm run build --if-present
 
-      # 7. Sync Capacitor Android
+      # 9. Sync Capacitor Android
       - name: Sync Capacitor
         run: npx cap sync android
 
-      # 8. Grant permission Gradle
+      # 10. Grant permission Gradle
       - name: Grant execute permission
         run: chmod +x android/gradlew
 
-      # 9. Build APK
-      - name: Build Debug APK
+      # 11. Build APK
+      - name: Build Kalkulator APK
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
 
-      # 10. Upload APK
-      - name: Upload APK artifact
+      # 12. Rename APK
+      - name: Rename APK
+        run: |
+          mv android/app/build/outputs/apk/debug/app-debug.apk \
+             android/app/build/outputs/apk/debug/Kalkulator.apk
+
+      # 13. Upload APK
+      - name: Upload Kalkulator APK
         uses: actions/upload-artifact@v4
         with:
           name: Kalkulator
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/Kalkulator.apk
           if-no-files-found: error
           retention-days: 14
